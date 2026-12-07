@@ -1,11 +1,14 @@
 import time
+import configparser
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
 class MyHandler(FileSystemEventHandler):
 
         def __init__(self):
-           self.watchDirectory = "./files" #Modificar según corresponda
+           config = configparser.ConfigParser()
+           config.read(archivo_config, encoding="utf-8")
+           self.watchDirectory = config["RUTAS"]["carpeta_vigilada"]
 
         def on_any_event(self, event):
 
