@@ -6,14 +6,51 @@ import logging
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 
+# Valores por defecto para el programa
+DEFAULTS = {
+    "RUTAS": {
+        "carpeta_vigilada": "./files",
+        "archivo_log": "/var/log/archivo_log.txt",
+    },
+    "DETECCION": {
+        "umbral_archivos": 5,
+        "ventana_segundos": 10,
+    },
+}
+
 class MyHandler(FileSystemEventHandler):
 
     def __init__(self, archivo_config="config.ini"):
         config = configparser.ConfigParser()
         config.read(archivo_config, encoding="utf-8")
-        
-        self.watchDirectory = config["RUTAS"]["carpeta_vigilada"]
-        ruta_log = config["RUTAS"]["archivo_log"]
+
+        self.watchDirectory = os.path.normpath(self._leer_valor(config, "RUTAS", "carpeta_vigilada", str))
+        ruta_log = os.path.normpath(self._leer_valor(config, "RUTAS", "archivo_log", str))
+        self.umbral_archivos = self._leer_valor(config, "DETECCION", "umbral_archivos", int, minimo=1)
+        self.ventana_segundos = self._leer_valor(config, "DETECCION", "ventana_segundos", int, minimo=1)
+
+        # Verificar que exista la carpeta a monitorear
+        if not os.path.isdir(self.watchDirectory):
+            raise FileNotFoundError(f"ERROR. La carpeta '{self.watchDirectory}' que desea monitorear no existe.")
+
+        # Verificar que el log no termine dentro de la misma carpeta a monitorear
+        dir_monitor_abs = os.path.abspath(self.watchDirectory)
+        ruta_log_abs = os.path.abspath(ruta_log)
+
+        is_intern = (os.path.commonpath([dir_monitor_abs, ruta_log_abs]) == dir_monitor_abs)
+
+        if is_intern:
+            raise ValueError(
+                f"ERROR. El archivo de log '{ruta_log}' no puede estar dentro"
+                f" de la carpeta monitoreada '{self.watchDirectory}'.")
+
+        # Crear la carpeta del log y archivo si no existen
+        carpeta_log = os.path.dirname(ruta_log)
+        if carpeta_log:
+            os.makedirs(carpeta_log, exist_ok=True)
+        if not os.path.exists(ruta_log):
+            with open(ruta_log, "a"):
+                pass
 
         # Configuración del log
         logging.basicConfig(
@@ -27,6 +64,23 @@ class MyHandler(FileSystemEventHandler):
         # Diccionario en memoria para guardar { "ruta_normalizada": "hash_sha256" }
         self.hashes = {}
         self.inicializar_hashes()
+    
+    def _leer_valor(self, config, seccion, clave, tipo=str, minimo=None):
+        default_val = DEFAULTS[seccion][clave]
+
+        raw = config.get(seccion, clave, fallback="").strip()
+        if not raw:
+            return default_val
+
+        try:
+            valor = tipo(raw)
+        except ValueError:
+            return default_val
+
+        if minimo is not None and valor < minimo:
+            return default_val
+
+        return valor
 
     def calcular_hash(self, ruta_archivo):
         """Calcula el hash SHA-256 leyendo el archivo en bloques para no saturar la RAM."""
@@ -43,7 +97,7 @@ class MyHandler(FileSystemEventHandler):
     def inicializar_hashes(self):
         """Recorre todo el directorio al inicio y registra los hashes iniciales."""
         logging.info(f"Calculando hashes iniciales en: {self.watchDirectory}")
-        
+
         for raiz, _, archivos in os.walk(self.watchDirectory):
             for nombre in archivos:
                 ruta_completa = os.path.normpath(os.path.join(raiz, nombre))
@@ -73,6 +127,7 @@ class MyHandler(FileSystemEventHandler):
 
             hash_anterior = self.hashes.get(ruta)
 
+
             if hash_anterior is None:
                 # Si no estaba registrado antes, se guarda
                 self.hashes[ruta] = nuevo_hash
@@ -80,10 +135,10 @@ class MyHandler(FileSystemEventHandler):
             elif nuevo_hash != hash_anterior:
                 # El contenido realmente cambió
                 self.hashes[ruta] = nuevo_hash
-                logging.info(f"[MODIFICADO] {ruta} | Hash anterior: {hash_anterior} -> Hash nuevo: {nuevo_hash}")
+                logging.info(f"[MODIFICADO] {ruta} | Hash previo: {hash_anterior} -> Hash nuevo: {nuevo_hash}")
             else:
                 # El evento se disparó, pero el contenido binario es idéntico
-                logging.debug(f"[SIN CAMBIOS DE CONTENIDO] {ruta}")
+                logging.info(f"[SIN CAMBIOS DE CONTENIDO] {ruta}")
 
         elif event.event_type == "deleted":
             hash_eliminado = self.hashes.pop(ruta, "Desconocido")
@@ -95,12 +150,17 @@ class MyHandler(FileSystemEventHandler):
             hash_movido = self.hashes.pop(ruta, None)
             if not hash_movido:
                 hash_movido = self.calcular_hash(ruta_destino)
-            
+
             if hash_movido:
                 self.hashes[ruta_destino] = hash_movido
             logging.info(f"[MOVIDO] {ruta} -> {ruta_destino} | SHA-256: {hash_movido}")
 
-handler = MyHandler()
+try:
+    handler = MyHandler()
+except (FileNotFoundError, ValueError) as exc:
+    print(exc)
+    raise SystemExit(1)
+
 observer = Observer()
 observer.schedule(handler, path=handler.watchDirectory, recursive=True)
 observer.start()
@@ -111,6 +171,6 @@ try:
     while True:
         time.sleep(1)
 except KeyboardInterrupt:
-    logging.info("Monitoreo detenido por el usuario.")
+    logging.info("Monitoreo detenido por el usuario.\n")
     observer.stop()
 observer.join()
