@@ -24,10 +24,10 @@ class MyHandler(FileSystemEventHandler):
         config = configparser.ConfigParser()
         config.read(archivo_config, encoding="utf-8")
 
-        self.watchDirectory = os.path.normpath(self._leer_valor(config, "RUTAS", "carpeta_vigilada", str))
-        ruta_log = os.path.normpath(self._leer_valor(config, "RUTAS", "archivo_log", str))
-        self.umbral_archivos = self._leer_valor(config, "DETECCION", "umbral_archivos", int, minimo=1)
-        self.ventana_segundos = self._leer_valor(config, "DETECCION", "ventana_segundos", int, minimo=1)
+        self.watchDirectory = os.path.normpath(self.leer_valor(config, "RUTAS", "carpeta_vigilada", str))
+        ruta_log = os.path.normpath(self.leer_valor(config, "RUTAS", "archivo_log", str))
+        self.umbral_archivos = self.leer_valor(config, "DETECCION", "umbral_archivos", int, minimo=1)
+        self.ventana_segundos = self.leer_valor(config, "DETECCION", "ventana_segundos", int, minimo=1)
 
         # Verificar que exista la carpeta a monitorear
         if not os.path.isdir(self.watchDirectory):
@@ -65,7 +65,7 @@ class MyHandler(FileSystemEventHandler):
         self.hashes = {}
         self.inicializar_hashes()
     
-    def _leer_valor(self, config, seccion, clave, tipo=str, minimo=None):
+    def leer_valor(self, config, seccion, clave, tipo=str, minimo=None):
         default_val = DEFAULTS[seccion][clave]
 
         raw = config.get(seccion, clave, fallback="").strip()
@@ -153,7 +153,19 @@ class MyHandler(FileSystemEventHandler):
 
             if hash_movido:
                 self.hashes[ruta_destino] = hash_movido
-            logging.info(f"[MOVIDO] {ruta} -> {ruta_destino} | SHA-256: {hash_movido}")
+
+            same_dir = os.path.dirname(ruta) == os.path.dirname(ruta_destino)
+            ext_origen = os.path.splitext(ruta)[1]
+            ext_destino = os.path.splitext(ruta_destino)[1]
+
+            if same_dir and ext_origen != ext_destino:
+                accion = "CAMBIO DE EXTENSIÓN"
+            elif same_dir:
+                accion = "RENOMBRADO"
+            else:
+                accion = "MOVIDO"
+
+            logging.info(f"[{accion}] {ruta} -> {ruta_destino} | SHA-256: {hash_movido}")
 
 try:
     handler = MyHandler()
