@@ -11,6 +11,7 @@ DEFAULTS = {
     "RUTAS": {
         "carpeta_vigilada": "./files",
         "archivo_log": "/var/log/archivo_log.txt",
+        "archivo_canary": ".00_canary_file.txt", # Usar '.' delante para ocultarlo
     },
     "DETECCION": {
         "umbral_archivos": 5,
@@ -26,6 +27,7 @@ class MyHandler(FileSystemEventHandler):
 
         self.watchDirectory = os.path.normpath(self.leer_valor(config, "RUTAS", "carpeta_vigilada", str))
         ruta_log = os.path.normpath(self.leer_valor(config, "RUTAS", "archivo_log", str))
+        canary_file = self.leer_valor(config, "RUTAS", "archivo_canary", str)
         self.umbral_archivos = self.leer_valor(config, "DETECCION", "umbral_archivos", int, minimo=1)
         self.ventana_segundos = self.leer_valor(config, "DETECCION", "ventana_segundos", int, minimo=1)
 
@@ -63,7 +65,10 @@ class MyHandler(FileSystemEventHandler):
 
         # Diccionario en memoria para guardar { "ruta_normalizada": "hash_sha256" }
         self.hashes = {}
+        self.canary_path = self.validar_canary(canary_file)
         self.inicializar_hashes()
+
+        self.ventana_eventos = []
     
     def leer_valor(self, config, seccion, clave, tipo=str, minimo=None):
         default_val = DEFAULTS[seccion][clave]
@@ -81,6 +86,27 @@ class MyHandler(FileSystemEventHandler):
             return default_val
 
         return valor
+
+    def validar_canary(self, nombre_canary):
+       nombre_canary = nombre_canary.strip()
+       if (
+            not nombre_canary
+            or nombre_canary in (".", "..")
+            or os.path.sep in nombre_canary
+            or (os.path.altsep and os.path.altsep in nombre_canary)
+        ):
+            raise ValueError(
+                f"ERROR. El archivo canario '{nombre_canary}' debe ser solo un nombre de archivo "
+                f"(sin rutas ni separadores de carpeta) dentro de '{self.watchDirectory}'."
+            )
+
+       ruta_canary = os.path.normpath(os.path.join(self.watchDirectory, nombre_canary))
+
+       if not os.path.exists(ruta_canary):
+           with open(ruta_canary, "w") as f:
+               f.write("Archivo señuelo de monitoreo. No modificar ni eliminar.\n")
+
+       return ruta_canary
 
     def calcular_hash(self, ruta_archivo):
         """Calcula el hash SHA-256 leyendo el archivo en bloques para no saturar la RAM."""
@@ -112,50 +138,76 @@ class MyHandler(FileSystemEventHandler):
             return
 
         # Normalizar ruta evita problemas entre '/' y '\' en Windows/Linux
-        ruta = os.path.normpath(event.src_path)
+        ruta_origen = os.path.normpath(event.src_path)
+        ruta_destino = (
+            os.path.normpath(event.dest_path)
+            if getattr(event, "dest_path", None)
+            else None
+        )
+
+        is_canary = (ruta_origen == self.canary_path) or (ruta_destino == self.canary_path)
+        umbral_alcanzado = False
+        hash_previo = None
+        nuevo_hash = None
+        alterado = False
+        riesgo = "BAJO"
+        motivo = "Evento en archivo común dentro de los parámetros normales"
+        accion = ""
+
+        if is_canary and event.event_type in ("modified", "deleted", "moved"):
+            riesgo = "ALTO"
+            motivo = {
+                "modified": "Modificación del archivo señuelo.",
+                "deleted": "Eliminación del archivo señuelo.",
+                "moved": "Cambio de nombre, extensión o movimiento del archivo señuelo.",
+            }[event.event_type]
 
         if event.event_type == "created":
-            nuevo_hash = self.calcular_hash(ruta)
+            nuevo_hash = self.calcular_hash(ruta_origen)
             if nuevo_hash:
-                self.hashes[ruta] = nuevo_hash
-                logging.info(f"[CREADO] {ruta} | SHA-256: {nuevo_hash}")
+                self.hashes[ruta_origen] = nuevo_hash
+                accion = "CREADO"
 
         elif event.event_type == "modified":
-            nuevo_hash = self.calcular_hash(ruta)
+            hash_previo = self.hashes.get(ruta_origen)
+            nuevo_hash = self.calcular_hash(ruta_origen)
             if not nuevo_hash:
                 return
 
-            hash_anterior = self.hashes.get(ruta)
-
-
-            if hash_anterior is None:
+            if hash_previo is None:
                 # Si no estaba registrado antes, se guarda
-                self.hashes[ruta] = nuevo_hash
-                logging.info(f"[MODIFICADO - NUEVO REGISTRO] {ruta} | SHA-256: {nuevo_hash}")
-            elif nuevo_hash != hash_anterior:
+                self.hashes[ruta_origen] = nuevo_hash
+                alterado = True
+                accion = "MODIFICADO - NUEVO REGISTRO"
+            elif nuevo_hash != hash_previo:
                 # El contenido realmente cambió
-                self.hashes[ruta] = nuevo_hash
-                logging.info(f"[MODIFICADO] {ruta} | Hash previo: {hash_anterior} -> Hash nuevo: {nuevo_hash}")
+                self.hashes[ruta_origen] = nuevo_hash
+                alterado = True
+                accion = "MODIFICADO"
             else:
                 # El evento se disparó, pero el contenido binario es idéntico
-                logging.info(f"[SIN CAMBIOS DE CONTENIDO] {ruta}")
+                accion = "SIN CAMBIOS DE CONTENIDO"
 
         elif event.event_type == "deleted":
-            hash_eliminado = self.hashes.pop(ruta, "Desconocido")
-            logging.info(f"[ELIMINADO] {ruta} | Último SHA-256: {hash_eliminado}")
+            hash_previo = self.hashes.pop(ruta_origen, "Desconocido")
+            alterado = True
+            accion = "ELIMINADO"
 
         elif event.event_type == "moved":
-            ruta_destino = os.path.normpath(event.dest_path)
             # Transferimos el hash de la ruta vieja a la nueva sin tener que recalcularlo
-            hash_movido = self.hashes.pop(ruta, None)
+            hash_movido = self.hashes.pop(ruta_origen, None)
             if not hash_movido:
                 hash_movido = self.calcular_hash(ruta_destino)
 
             if hash_movido:
                 self.hashes[ruta_destino] = hash_movido
 
-            same_dir = os.path.dirname(ruta) == os.path.dirname(ruta_destino)
-            ext_origen = os.path.splitext(ruta)[1]
+            hash_previo = hash_movido
+            nuevo_hash = hash_movido
+            alterado = True
+
+            same_dir = os.path.dirname(ruta_origen) == os.path.dirname(ruta_destino)
+            ext_origen = os.path.splitext(ruta_origen)[1]
             ext_destino = os.path.splitext(ruta_destino)[1]
 
             if same_dir and ext_origen != ext_destino:
@@ -165,7 +217,53 @@ class MyHandler(FileSystemEventHandler):
             else:
                 accion = "MOVIDO"
 
-            logging.info(f"[{accion}] {ruta} -> {ruta_destino} | SHA-256: {hash_movido}")
+        else: return
+
+        ruta_aux = ruta_destino or ruta_origen
+
+        if not is_canary and alterado and self.umbral_excedido(ruta_aux):
+            riesgo = "MEDIO"
+            motivo = f"Umbral de {self.umbral_archivos} archivos modificados alcanzado en {self.ventana_segundos}s"
+
+        #Estructura del mensaje almacenado en el log
+        partes_hash = []
+        if hash_previo is not None:
+            partes_hash.append(f"SHA-256 previo = {hash_previo}")
+        if nuevo_hash is not None:
+            partes_hash.append(f"SHA-256 nuevo = {nuevo_hash}")
+
+        partes_ruta = []
+        if ruta_origen is not None:
+            partes_ruta.append(ruta_origen)
+        if ruta_destino is not None:
+            partes_ruta.append(f"-> {ruta_destino}")
+
+        registro_log = [f"[{riesgo}] [{accion}] {motivo}"]
+
+        if partes_ruta:
+            registro_log.append(f"{' '.join(partes_ruta)}")
+
+        if partes_hash:
+            registro_log.append(f"{' | '.join(partes_hash)}")
+
+        logging.info(" | ".join(registro_log))
+ 
+    def umbral_excedido(self, ruta):
+        ahora = time.monotonic()
+        limite = ahora - self.ventana_segundos
+
+        self.ventana_eventos.append((ahora, ruta))
+        nueva_lista = []
+        for t, r in self.ventana_eventos:
+            if t >= limite:
+                nueva_lista.append((t, r))
+        self.ventana_eventos = nueva_lista  # Deja sólo los registros <=10s de antigüedad
+
+        archivos_unicos = set() # Creación de set de rutas, para contar sólo los archivos distintos
+        for t, r in self.ventana_eventos:
+            archivos_unicos.add(r)
+
+        return len(archivos_unicos) >= self.umbral_archivos
 
 try:
     handler = MyHandler()
