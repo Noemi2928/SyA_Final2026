@@ -31,8 +31,8 @@ Este script supervisa en tiempo real, como proceso ejecutándose en segundo plan
 pip install watchdog #Comando de instalación de la librería requerida
 ~~~
 
-## 2.3.Configuración
-1. Configurar las rutas y parámetros de monitoreo. Las aspectos a definir son:
+### 2.3.Configuración
+1. Configurar las rutas y parámetros de monitoreo. Los aspectos a definir son:
 - `carpeta_vigilada`: ruta al directorio que será monitoreado. Debe existir previamente antes de iniciar el script. Si no se especifica su valor por defecto es **"./files"**.
 - `archivo_log`: ruta en donde se almacenará el archivo de log (debe incluir el nombre que llevará dicho archivo). No puede estar dentro de `carpeta_vigilada` y si no existe se crea automáticamente en la ruta **"/var/log/archivo_log.txt"**.
 - `archivo_canary`: nombre que llevará el archivo señuelo que se creará dentro de `carpeta_vigilada`. Se recomienda utilizar `.` al inicio del nombre.
@@ -47,10 +47,57 @@ carpeta_vigilada = ./mi_carpeta #Ruta personalizada
 archivo_log=                    #Valor por defecto 
 ~~~
 
-## 4.Instrucciones de ejecución
+## 3.Instrucciones de ejecución
+
+Ubicarse en el directorio del proyecto y ejecutar el gestor (wh_service) pasando la acción deseada como argumento:
+
+```bash
+./wh_service <accion>
+```
+
+Para consultar la ayuda integrada directamente desde la terminal:
+
+```bash
+./wh_service -h
+```
+
+---
+
+### ⚙️ 3.1.Opciones Disponibles
+
+| Acción | Comando | Descripción |
+| :--- | :--- | :--- |
+| **`start`** | `./wh_service start` | Inicia el monitor en segundo plano desvinculado de la terminal actual. Calcula los hashes SHA-256 iniciales y comienza a registrar eventos. |
+| **`stop`** | `./wh_service stop` | Busca el proceso activo y le envía una señal de interrupción controlada (`SIGINT`) para cerrar el observador y guardar el estado en el log antes de salir. |
+| **`status`** | `./wh_service status` | Verifica mediante `ps` si el proceso está activo, indicando si se encuentra **INICIADO** (junto con su PID) o **DETENIDO**. |
+| **`restart`** | `./wh_service restart` | Detiene el servicio si está en ejecución y lo vuelve a iniciar tras una breve pausa. Útil después de modificar `config.ini`. |
+| **`enable`** | `./wh_service enable` | Registra el servicio en el `crontab` del usuario (`@reboot`) para que arranque automáticamente cada vez que se encienda o reinicie el sistema. |
+| **`disable`** | `./wh_service disable` | Elimina la tarea programada del `crontab`, desactivando el arranque automático del servicio. |
+| **`logs`** | `./wh_service logs` | Lee la ruta del log desde `config.ini` y muestra los eventos en tiempo real (`tail -f`). Presiona `Ctrl + C` para salir de la vista sin detener el servicio. |
+
+---
+
+### 💡 3.2.Flujo de Trabajo Recomendado
 
 
-## 5.Interpretación del archivo de log
+1. **Iniciar el monitoreo:**
+   ```bash
+   ./wh_service start
+   ```
+2. **Verificar que esté corriendo:**
+   ```bash
+   ./wh_service status
+   ```
+3. **Supervisar actividad en vivo:**
+   ```bash
+   ./wh_service logs
+   ```
+4. *(Opcional)* **Habilitar arranque automático con el sistema:**
+   ```bash
+   ./wh_service enable
+   ```
+
+## 4.Interpretación del archivo de log
 Cada evento detectado se guarda como una línea nueva en el archivo de log con la siguiente estructura:
 
 ~~~
@@ -65,7 +112,7 @@ Siendo:
 - **[RUTA]**: muestra la ruta afectada por el evento.
 - **[HASHES]**: muestra los hashes SHA-256 previo y nuevo para verificar los cambios de contenido.
 
-# 6. Interpretación de los niveles de riesgo
+## 5. Interpretación de los niveles de riesgo
 
 | Nivel | Criterio de clasificación  |
 | --- | --- |
