@@ -1,0 +1,32 @@
+# ==============================================================================
+# DOCUMENTO DE PRUEBA FICTICIO - NO USAR EN PRODUCCION
+# Entorno: Laboratorio local de pruebas (sandbox)
+# ==============================================================================
+
+[BASE_DATOS_TEST]
+host = 127.0.0.1
+puerto = 5432
+base = lab_inventario_fake
+usuario = lab_db_user_01
+clave = FAKE_DB_Pass_2026_NoReal!01
+
+[PANEL_ADMIN_LOCAL]
+url = http://localhost:8080/admin
+usuario = admin_prueba
+clave = FAKE_Admin_TestKey_9988
+
+[API_SERVICIO_MOCK]
+endpoint = http://localhost:3000/api/v1
+api_key = FAKE_API_KEY_0000000000000000_DEMO
+secret_token = FAKE_SECRET_TOKEN_AABBCCDDEEFF_TEST
+
+[CORREO_SMTP_SANDBOX]
+servidor = localhost
+puerto = 1025
+usuario = noreply_test@ejemplo.local
+clave = FAKE_Smtp_Pass_Demo_4411
+
+[ACCESO_SSH_MAQUINA_PRUEBA]
+host = 192.168.56.101
+usuario = tester_linux
+clave_simulada = FAKE_Ssh_Pass_Sandbox_7722
