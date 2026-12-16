@@ -1,0 +1,38 @@
+================================================================================
+MINUTA DE REUNIÓN INTERNA — PROYECTO DE CONTINUIDAD OPERATIVA Y RESPALDOS
+================================================================================
+Fecha: 15 de diciembre de 2026
+Hora: 10:30 - 11:20 (ART)
+Lugar: Sala de Reuniones B / Videollamada Interna
+Empresa: Soluciones Digitales del Sur S.A.
+
+ASISTENTES:
+- Alejandro Méndez (Dirección General)
+- Martín Gómez (Arquitectura de Software)
+- Nicolás Castro (Seguridad Informática)
+- Julián Méndez (Infraestructura y Soporte Técnico)
+
+1. REVISIÓN DEL ESTADO DE RESPALDOS
+- Se verificó la frecuencia de copias diarias de bases de datos y documentación
+  contractual en almacenamiento aislado.
+- Julián confirmó que el servidor de archivos compartidos requiere segmentación
+  adicional de permisos por departamento antes del 22/12/2026.
+
+2. CONTROLES PREVENTIVOS Y DETECCIÓN TEMPRANA
+- Nicolás propuso desplegar archivos señuelo (canary files) en directorios
+  compartidos de Finanzas, Legales e Ingeniería para detectar modificaciones
+  masivas o cifrado no autorizado.
+- Se acordó probar las alertas de integridad de archivos en el entorno de
+  laboratorio antes de llevarlas a producción.
+
+3. PRÓXIMOS PASOS Y RESPONSABLES
+- [Martín Gómez] Ajustar script de validación de hashes SHA-256 en copias.
+  Fecha límite: 18/12/2026.
+- [Nicolás Castro] Documentar procedimiento de respuesta ante alertas de
+  modificación anómala. Fecha límite: 20/12/2026.
+- [Julián Méndez] Aplicar políticas de solo lectura sobre carpetas históricas.
+  Fecha límite: 23/12/2026.
+
+4. PRÓXIMA REUNIÓN DE SEGUIMIENTO
+- Martes 29 de diciembre de 2026 a las 10:00 hs.
+================================================================================
