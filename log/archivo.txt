@@ -1,0 +1,17 @@
+2026-12-16 13:29:04 - INFO - Calculando hashes iniciales en: files
+2026-12-16 13:29:04 - INFO - [INICIAL] files/claves_acceso.txt | SHA-256: f365d0f3fe53137f4439f420e9d442e82b15c897f67782294254bb4f08fed8fa
+2026-12-16 13:29:04 - INFO - [INICIAL] files/notas_reunion01.txt | SHA-256: 0fd117b4ef35c02a58213cd9313796dbf75e6969fc0aca2f545ecfaedc27011b
+2026-12-16 13:29:04 - INFO - [INICIAL] files/.00_canary_file.txt | SHA-256: 55365966bf49355a0c563e44e1670879e0e90e1b41438a1a4e2c2d02faefcb8d
+2026-12-16 13:29:04 - INFO - [INICIAL] files/presupuesto_anual.xlsx | SHA-256: 6b9ced7a73fd147fdf5d442b6404d5e6e3e0b26989f7ee045dabd841f8aacab5
+2026-12-16 13:29:04 - INFO - [INICIAL] files/contrato_clientes.docx | SHA-256: 3b841b8b16f26cff85cdb273e2d8cbe8b7fe7f93eda4461c5da914aa24b18149
+2026-12-16 13:29:04 - INFO - [INICIAL] files/notas_reunion05.txt | SHA-256: 0fd117b4ef35c02a58213cd9313796dbf75e6969fc0aca2f545ecfaedc27011b
+2026-12-16 13:29:04 - INFO - [INICIAL] files/files.zip | SHA-256: 01749d477253fc7cd1db517b74bad2424b0236de67944c7825076558a2a998e4
+2026-12-16 13:29:04 - INFO - [INICIAL] files/legajos_empleados_rrhh.csv | SHA-256: 4e1ada4a2189af7a2596dbb882e97b94dd5881ed8b63724010f85bd64a3a03a5
+2026-12-16 13:29:04 - INFO - [INICIAL] files/factura_fiscal.pdf | SHA-256: c706fa66abadb955ec2cc1ff10bab1b24068e580e4c5a7bf2d34f34d20224662
+2026-12-16 13:29:04 - INFO - [INICIAL] files/notas_reunion02.txt | SHA-256: 0fd117b4ef35c02a58213cd9313796dbf75e6969fc0aca2f545ecfaedc27011b
+2026-12-16 13:29:04 - INFO - [INICIAL] files/notas_reunion03.txt | SHA-256: 0fd117b4ef35c02a58213cd9313796dbf75e6969fc0aca2f545ecfaedc27011b
+2026-12-16 13:29:04 - INFO - [INICIAL] files/script_respaldo.py | SHA-256: 5a77d031dac7b31977e3a32aee4586ac648a0895043f896c08f7bb5986456723
+2026-12-16 13:29:04 - INFO - [INICIAL] files/sueldos.csv | SHA-256: 2e8748a72ddb96dea87947e6a20953848cbc85917acee7b8971c5a526517b3f1
+2026-12-16 13:29:04 - INFO - [INICIAL] files/notas_reunion04.txt | SHA-256: 0fd117b4ef35c02a58213cd9313796dbf75e6969fc0aca2f545ecfaedc27011b
+2026-12-16 13:29:04 - INFO - [INICIAL] files/proyecto_migracion_cloud.pdf | SHA-256: 44cf5fb8314ca27e17cd17efee34bcaabe9cfdec1dde90988b7126f32aa12f0d
+2026-12-16 13:29:04 - INFO - Iniciando monitoreo en: files

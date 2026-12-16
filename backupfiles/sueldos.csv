@@ -1,0 +1,13 @@
+ID_Empleado,Nombre,Apellido,Departamento,Cargo,Fecha_Ingreso,Sueldo_Bruto,Bonos,Descuentos,Sueldo_Neto,Moneda
+EMP-001,Lucía,Fernández,Ingeniería,Desarrolladora Backend Senior,2022-03-15,2450000.0,200000.0,416500.0,2233500.0,ARS
+EMP-002,Martín,Gómez,Ingeniería,Arquitecto de Software,2020-07-01,3100000.0,350000.0,527000.0,2923000.0,ARS
+EMP-003,Sofía,Pereyra,Producto,Product Manager,2023-01-10,2200000.0,150000.0,374000.0,1976000.0,ARS
+EMP-004,Diego,Rodríguez,Ventas,Ejecutivo de Cuentas,2024-05-20,1450000.0,480000.0,246500.0,1683500.0,ARS
+EMP-005,Valentina,Sosa,Recursos Humanos,Especialista en Selección,2023-09-12,1380000.0,80000.0,234600.0,1225400.0,ARS
+EMP-006,Mateo,Álvarez,Finanzas,Analista Contable,2022-11-03,1650000.0,100000.0,280500.0,1469500.0,ARS
+EMP-007,Camila,Benítez,Marketing,Analista de Marketing Digital,2024-02-14,1320000.0,95000.0,224400.0,1190600.0,ARS
+EMP-008,Julián,Méndez,Soporte Técnico,Técnico de Infraestructura,2021-08-22,1580000.0,120000.0,268600.0,1431400.0,ARS
+EMP-009,Florencia,Ruiz,Diseño,Diseñadora UX/UI,2023-04-18,1790000.0,110000.0,304300.0,1595700.0,ARS
+EMP-010,Nicolás,Castro,Seguridad Informática,Analista de Ciberseguridad,2022-06-30,2380000.0,220000.0,404600.0,2195400.0,ARS
+EMP-011,Paula,Herrera,Legales,Asesora Legal Corporativa,2021-10-11,2150000.0,150000.0,365500.0,1934500.0,ARS
+EMP-012,Tomás,Acosta,Operaciones,Coordinador de Logística,2024-08-05,1490000.0,90000.0,253300.0,1326700.0,ARS
