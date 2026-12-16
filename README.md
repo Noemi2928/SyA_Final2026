@@ -137,6 +137,15 @@ Siendo:
 | `ELIMINADO` | Se eliminó un archivo de la carpeta monitoreada. |
 
 ## 5.Problemas comunes
-
-La ruta por defecto /var/log/archivo_log.txt suele requerir permisos de administrador (sudo). Si la ejecución del script se realiza con un usuario sin privilegios, modifique el archivo_log en config.ini a una ruta con permisos de escritura (por ejemplo, ./logs/archivo_log.txt).
-El archivo wh_service requiere de permisos de ejecución para su utilización. Los mismos pueden agregarse ejecutando el comando chmod +x wh_service.
+### Permisos y ejecución
+- La ruta por defecto para el archivo del log **/var/log/archivo_log.txt** suele requerir permisos de administrador (`sudo`). Si la ejecución del script se realiza con un usuario sin privilegios, se recomienda que se modifique el `archivo_log` en `config.ini` a una ruta con permisos de escritura (por ejemplo, **./logs/archivo_log.txt**).
+- El archivo `wh_service` requiere de permisos de ejecución para su utilización. Los mismos pueden agregarse ejecutando el comando `chmod +x wh_service`.
+### Arranque, rutas y configuración
+- Al iniciar, `watchHandler.py` comprueba que exista el directorio de `carpeta_vigilada`. Si no existe, `wh_service start` indicará que intentó iniciar el proceso pero que no quedó activo. Cree la carpeta previamente o corrija su ruta en `config.ini`.
+- El registro de eventos no puede ubicarse dentro del directorio a monitorear. Si se configura allí, el programa abortará al iniciar. Asegúrese que la ruta de `archivo_log` sea externa a la ruta de `carpeta_vigilada`.
+- Para utilizar los valores por defecto asegúrese que las secciones correspondientes dentro de `config.ini` estén vacías. Si dichos valores no son numéricos o menores a 1 también se utilizarán los valores por preestablecidos.
+- El campo `archivo_canary` dentro de `config.ini` debe indicarse sólo como nombre de archivo, sin rutas ni barras separadoras.
+### Registros, detección e inicio automático
+- Si ejecuta `./wh_service logs` antes de iniciar el monitoreo por primera vez, el gestor avisará que el archivo de log aún no fue creado. Inicie primero el servicio con `./wh_service start`.
+- El monitor ignora archivos temporales habituales (como aquellos terminados en **~**, **.swp**, **.swo**, **.tmp** o **.bak**, o que comienzan con **.goutputstream-**), por lo que guardados intermedios o archivos de respaldo temporales de editores no generan eventos propios.
+- La opción enable registra una tarea `@reboot` en el **crontab** del usuario actual apuntando a la ruta absoluta de `wh_service`. Si mueve los archivos del proyecto a otra ubicación después de activarlo, ejecute `./wh_service disable` desde la ruta anterior y luego `./wh_service enable` desde la nueva.
