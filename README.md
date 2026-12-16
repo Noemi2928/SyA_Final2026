@@ -1,6 +1,6 @@
-# SyA_Final2026
+# Manual de Usuario
 
-Desarrollo de un sistema de detección temprana de Ransomware basado en comportamiento
+Desarrollo de un sistema de detección temprana de ransomware basado en comportamiento.
 
 ## 1.Características del programa
 Este script supervisa en tiempo real, como proceso ejecutándose en segundo plano, un directorio específico en busca de cambios en los archivos del mismo (creación, modificación, eliminación o movimiento) y registra cada evento en un archivo de log.
@@ -12,10 +12,11 @@ Este script supervisa en tiempo real, como proceso ejecutándose en segundo plan
 - **Dependencias necesarias:** watchdog.
 - **Permisos de lectura:** sobre el directorio a monitorear.
 - **Permisos de escritura:** sobre la carpeta donde se almacenará el archivo de log.
+- **Permisos de ejecución:** sobre el archivo que iniciará la ejecución en segundo plano.
 - **(Opcional)** Git.
 
 ### 2.2.Instalación
-1. Descargar o copiar el script y su archivo de configuración en una ruta accesible.
+1. Descargar o copiar el script, el gestor y su archivo de configuración en una ruta accesible.
 	- **Opción A:** clonar el repositorio.
 
 	~~~bash
@@ -23,7 +24,7 @@ Este script supervisa en tiempo real, como proceso ejecutándose en segundo plan
 	cd <ruta del directorio>
 	~~~
 
-	- **Opción B:** descargar directamente el script y el archivo config.ini y almacenarlo en un directorio.
+	- **Opción B:** descargar directamente el script `watchHandler`, el gestor `wh_service` y el archivo `config.ini` y almacenarlo en un directorio.
 
 2. Instalar las dependencias necesarias para asegurar la correcta ejecución del script.
 
@@ -49,7 +50,7 @@ archivo_log=                    #Valor por defecto
 
 ## 3.Instrucciones de ejecución
 
-Ubicarse en el directorio del proyecto y ejecutar el gestor (wh_service) pasando la acción deseada como argumento:
+Ubicarse en el directorio del proyecto y ejecutar el gestor (`wh_service`) pasando la acción deseada como argumento:
 
 ```bash
 ./wh_service <accion>
@@ -98,28 +99,44 @@ Para consultar la ayuda integrada directamente desde la terminal:
    ```
 
 ## 4.Interpretación del archivo de log
+
+### 4.1.Estructura de los registros
 Cada evento detectado se guarda como una línea nueva en el archivo de log con la siguiente estructura:
 
 ~~~
-[FECHA][HORA] - INFO - [RIESGO] [EVENTO] [MOTIVO] [RUTA] [HASHES]
+[FECHA][HORA] - [INFO] - [RIESGO] [EVENTO] [MOTIVO] [RUTA] [HASHES]
 ~~~
 
 Siendo:
 - **[FECHA], [HORA]**: la identificación temporal de cuándo ocurrió el evento.
-- **[RIESGO]**: el nivel de alerta detectado. Puede ser: Alto, Medio o Bajo.
-- **[EVENTO]**: el tipo de evento que ocurrió. Puede ser: Creado, Modificado, Modificado - Nuevo Registro, Sin cambios de contenido, Movido, Renombrado, Cambio de extensión o Eliminado.
+- **[INFO]**: nivel de registro. Se define como **INFO** para eventos de bajo riesgo o **WARNING** para eventos de riesgo medio o superior.
+- **[RIESGO]**: el nivel de alerta detectado. Los criterios de clasificación pueden consultarse en la **sección 4.2**.
+- **[EVENTO]**: el tipo de evento que ocurrió. Los diferentes valores que puede adoptar se detallan en la **sección 4.3**.
 - **[MOTIVO]**: breve explicación sobre el nivel de riesgo asignado.
 - **[RUTA]**: muestra la ruta afectada por el evento.
 - **[HASHES]**: muestra los hashes SHA-256 previo y nuevo para verificar los cambios de contenido.
 
-## 5. Interpretación de los niveles de riesgo
+###4.2.Clasificación de los niveles de riesgo
 
 | Nivel | Criterio de clasificación  |
-| --- | --- |
-| BAJO | Eventos en archivos comunes que no alcanzan el umbral de alerta. |
-| MEDIO | El número de archivos diferentes modificados alcanza el umbral dentro de la ventana configurada. |
-| ALTO | Se detecta una modificación, eliminación o cambio de nombre del archivo señuelo. |
+| :--- | :--- |
+| `BAJO` | Eventos en archivos comunes que no alcanzan el umbral de alerta. |
+| `MEDIO` | El número de archivos diferentes modificados alcanza el umbral dentro de la ventana configurada. |
+| `ALTO` | Se detecta una modificación, eliminación o cambio de nombre del archivo señuelo. |
 
-## 7.Problemas comunes
+### 4.3.Tipos de eventos
+| Tipo de evento | Explicación |
+| :--- | :--- |
+| `CREADO` | Se creó un nuevo archivo dentro de la carpeta monitoreada. |
+| `MODIFICADO` | El contenido de un archivo ya registrado cambió respecto a su hash SHA-256 previo. |
+| `MODIFICADO - NUEVO REGISTRO` | Se modificó un archivo que aún no tenía hash previo en memoria, por lo que se incorpora al seguimiento. |
+| `SIN CAMBIOS DE CONTENIDO` | El sistema disparó un evento de modificación, pero el hash SHA-256 actual coincide exactamente con el anterior. |
+| `CAMBIO DE EXTENSIÓN` | Se modificó la extensión del archivo dentro del mismo directorio. |
+| `RENOMBRADO` | Se cambió el nombre del archivo dentro del mismo directorio conservando su extensión original. |
+| `MOVIDO` | El archivo fue trasladado a otro subdirectorio dentro o fuera de la ruta de origen. |
+| `ELIMINADO` | Se eliminó un archivo de la carpeta monitoreada. |
+
+## 5.Problemas comunes
 
 La ruta por defecto /var/log/archivo_log.txt suele requerir permisos de administrador (sudo). Si la ejecución del script se realiza con un usuario sin privilegios, modifique el archivo_log en config.ini a una ruta con permisos de escritura (por ejemplo, ./logs/archivo_log.txt).
+El archivo wh_service requiere de permisos de ejecución para su utilización. Los mismos pueden agregarse ejecutando el comando chmod +x wh_service.
