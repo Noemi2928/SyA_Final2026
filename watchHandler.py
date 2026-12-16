@@ -260,7 +260,12 @@ class MyHandler(FileSystemEventHandler):
         if partes_hash:
             registro_log.append(f"{' | '.join(partes_hash)}")
 
-        logging.info(" | ".join(registro_log))
+        info_log = " | ".join(registro_log)
+
+        if riesgo in ("MEDIO", "ALTO"):
+            logging.warning(info_log)
+        else:
+            logging.info(info_log)
  
     def umbral_excedido(self, ruta):
         ahora = time.monotonic()
