@@ -1,0 +1,193 @@
+#!/usr/bin/env python3
+import argparse
+import subprocess
+import os
+import signal
+import time
+import configparser
+
+# Nombres de archivos (se buscan en la misma carpeta donde está este script)
+SCRIPT_OBJETIVO = "watchHandler.py"
+ARCHIVO_CONFIG = "config.ini"
+
+def obtener_rutas():
+    """Devuelve las rutas absolutas del directorio base, el script y el config."""
+    dir_base = os.path.dirname(os.path.abspath(__file__))
+    ruta_script = os.path.join(dir_base, SCRIPT_OBJETIVO)
+    ruta_config = os.path.join(dir_base, ARCHIVO_CONFIG)
+    return dir_base, ruta_script, ruta_config
+
+def obtener_pids():
+    """Busca en 'ps' los procesos activos que estén ejecutando el script objetivo."""
+    try:
+        salida = subprocess.check_output(["ps", "-eo", "pid,args"], text=True)
+        pids = []
+        pid_actual = os.getpid()
+
+        for linea in salida.splitlines():
+            if SCRIPT_OBJETIVO in linea and "python" in linea.lower():
+                partes = linea.strip().split(maxsplit=1)
+                pid = int(partes[0])
+                if pid != pid_actual:
+                    pids.append(pid)
+        return pids
+    except Exception as e:
+        print(f"Error al consultar procesos: {e}")
+        return []
+
+def iniciar():
+    pids = obtener_pids()
+    if pids:
+        print(f"[AVISO] El servicio ya está arrancado (PID: {pids[0]}).")
+        return
+
+    dir_base, ruta_script, _ = obtener_rutas()
+    if not os.path.exists(ruta_script):
+        print(f"[ERROR] No se encontró el archivo '{SCRIPT_OBJETIVO}' en {ruta_script}")
+        return
+
+    # cwd=dir_base asegura que encuentre config.ini y rutas relativas sin importar desde dónde lo llames
+    subprocess.Popen(
+        ["python3", ruta_script],
+        cwd=dir_base,
+        stdout=subprocess.DEVNULL,
+        stderr=subprocess.DEVNULL,
+        start_new_session=True
+    )
+    
+    time.sleep(0.5)
+    nuevos_pids = obtener_pids()
+    if nuevos_pids:
+        print(f"[OK] WatchHandler iniciado en segundo plano (PID: {nuevos_pids[0]}).")
+    else:
+        print("[ERROR] El proceso intentó iniciar pero se detuvo. Revisa el archivo .log o la configuración.")
+
+def estado():
+    pids = obtener_pids()
+    if pids:
+        print(f"[INICIADO] WatchHandler está funcionando (PID: {', '.join(map(str, pids))}).")
+    else:
+        print("[DETENIDO] WatchHandler no está en ejecución.")
+
+def detener():
+    pids = obtener_pids()
+    if not pids:
+        print("[DETENIDO] El servicio ya estaba detenido.")
+        return
+
+    for pid in pids:
+        try:
+            os.kill(pid, signal.SIGINT)
+            print(f"[OK] Señal de detención enviada al proceso {pid}...")
+        except ProcessLookupError:
+            pass
+        except PermissionError:
+            print(f"[ERROR] No tienes permisos para detener el PID {pid}. Prueba con sudo.")
+            return
+
+    time.sleep(1)
+    if not obtener_pids():
+        print("[DETENIDO] WatchHandler detenido correctamente.")
+    else:
+        print("[AVISO] El proceso aún está cerrando tareas pendientes...")
+
+def configurar_inicio_automatico(activar=True):
+    """Agrega o quita la tarea @reboot en el crontab del usuario actual."""
+    ruta_este_servicio = os.path.abspath(__file__)
+    # Esperamos 5 segundos al arrancar el sistema para que los discos/carpetas estén listos
+    linea_cron = f"@reboot sleep 5 && {ruta_este_servicio} start"
+
+    try:
+        # Leer el crontab actual (si no tiene tareas aún, devuelve error que capturamos)
+        resultado = subprocess.run(["crontab", "-l"], capture_output=True, text=True)
+        cron_actual = resultado.stdout if resultado.returncode == 0 else ""
+        lineas = cron_actual.splitlines()
+
+        if activar:
+            if any(ruta_este_servicio in l for l in lineas):
+                print("[AVISO] El inicio automático ya estaba configurado.")
+                return
+            lineas.append(linea_cron)
+            nuevo_cron = "\n".join(lineas) + "\n"
+            subprocess.run(["crontab", "-"], input=nuevo_cron, text=True, check=True)
+            print("[OK] Inicio automático activado (agregado a crontab @reboot).")
+        else:
+            nuevas_lineas = [l for l in lineas if ruta_este_servicio not in l]
+            if len(nuevas_lineas) == len(lineas):
+                print("[AVISO] El inicio automático no estaba activado.")
+                return
+            nuevo_cron = "\n".join(nuevas_lineas) + ("\n" if nuevas_lineas else "")
+            subprocess.run(["crontab", "-"], input=nuevo_cron, text=True, check=True)
+            print("[OK] Inicio automático desactivado (eliminado de crontab).")
+
+    except Exception as e:
+        print(f"[ERROR] No se pudo modificar crontab: {e}")
+
+def ver_logs():
+    """Lee la ruta del log desde config.ini y ejecuta tail -f."""
+    dir_base, _, ruta_config = obtener_rutas()
+    if not os.path.exists(ruta_config):
+        print(f"[ERROR] No se encontró {ruta_config}")
+        return
+
+    config = configparser.ConfigParser()
+    config.read(ruta_config, encoding="utf-8")
+
+    try:
+        ruta_log = config["RUTAS"]["archivo_log"]
+        # Si en el config.ini la ruta es relativa (ej. historial_cambios.log), la resolvemos
+        if not os.path.isabs(ruta_log):
+            ruta_log = os.path.join(dir_base, ruta_log)
+    except KeyError:
+        print("[ERROR] No se encontró la clave 'archivo_log' en la sección [RUTAS] de config.ini.")
+        return
+
+    if not os.path.exists(ruta_log):
+        print(f"[AVISO] El archivo de log aún no existe en: {ruta_log}")
+        print("Inicia el servicio primero con './wh_service start' para que se inicie.")
+        return
+
+    print(f"Mostrando logs en tiempo real ({ruta_log}). Presiona Ctrl+C para salir...\n" + "-"*60)
+    try:
+        subprocess.run(["tail", "-f", ruta_log])
+    except KeyboardInterrupt:
+        print("\nSaliendo de la vista de logs (el servicio sigue corriendo en segundo plano).")
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(
+        description="Gestor de servicio para WatchHandler",
+        formatter_class=argparse.RawTextHelpFormatter
+    )
+    parser.add_argument(
+        "accion",
+        choices=["start", "stop", "status", "restart", "enable", "disable", "logs"],
+        help=(
+            "Acción a realizar sobre el servicio:\n"
+            "  start    - Inicia el monitoreo en segundo plano\n"
+            "  stop     - Detiene el servicio si está activo\n"
+            "  status   - Muestra si el programa está iniciado  o detenido\n"
+            "  restart  - Reinicia el servicio (detiene y vuelve a arrancar)\n"
+            "  enable   - Configura el inicio automático al arrancar Linux\n"
+            "  disable  - Desactiva el inicio automático\n"
+            "  logs     - Muestra los registros en tiempo real "
+        )
+    )
+
+    args = parser.parse_args()
+
+    if args.accion == "start":
+        iniciar()
+    elif args.accion == "status":
+        estado()
+    elif args.accion == "stop":
+        detener()
+    elif args.accion == "restart":
+        detener()
+        time.sleep(1)
+        iniciar()
+    elif args.accion == "enable":
+        configurar_inicio_automatico(activar=True)
+    elif args.accion == "disable":
+        configurar_inicio_automatico(activar=False)
+    elif args.accion == "logs":
+        ver_logs()
