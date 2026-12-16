@@ -70,7 +70,7 @@ class MyHandler(FileSystemEventHandler):
 
         self.ventana_eventos = []
     
-    def leer_valor(self, config, seccion, clave, tipo=str, minimo=None):
+    def leer_valor(self, config, seccion, clave, tipo, minimo=None):
         default_val = DEFAULTS[seccion][clave]
 
         raw = config.get(seccion, clave, fallback="").strip()
@@ -132,6 +132,13 @@ class MyHandler(FileSystemEventHandler):
                     self.hashes[ruta_completa] = hash_actual
                     logging.info(f"[INICIAL] {ruta_completa} | SHA-256: {hash_actual}")
 
+    def es_temporal(self, ruta):
+        if not ruta:
+            return False
+        nombre = os.path.basename(ruta)
+        sufijos = ("~", ".swp", ".swo", ".tmp", ".bak")
+        return nombre.endswith(sufijos) or nombre.startswith(".goutputstream-")
+
     def on_any_event(self, event):
         # Ignorar eventos de carpetas
         if event.is_directory:
@@ -161,6 +168,13 @@ class MyHandler(FileSystemEventHandler):
                 "deleted": "Eliminación del archivo señuelo.",
                 "moved": "Cambio de nombre, extensión o movimiento del archivo señuelo.",
             }[event.event_type]
+
+        es_temp = (not is_canary) and (
+            self.es_temporal(ruta_origen)
+            or self.es_temporal(ruta_destino))
+
+        if es_temp:
+            return
 
         if event.event_type == "created":
             nuevo_hash = self.calcular_hash(ruta_origen)
