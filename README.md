@@ -116,7 +116,7 @@ Siendo:
 - **[RUTA]**: muestra la ruta afectada por el evento.
 - **[HASHES]**: muestra los hashes SHA-256 previo y nuevo para verificar los cambios de contenido.
 
-###4.2.Clasificación de los niveles de riesgo
+### 4.2.Clasificación de los niveles de riesgo
 
 | Nivel | Criterio de clasificación  |
 | :--- | :--- |
