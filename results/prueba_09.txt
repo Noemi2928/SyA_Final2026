@@ -1,0 +1,7 @@
+---------- PRUEBA 09 ----------
+Acción: Cambiar el nombre del archivo señuelo (canary file)
+Carpeta vigilada: /home/kali/SyA_Final2026/files
+Señuelo origen: /home/kali/SyA_Final2026/files/.00_canary_file.txt
+Señuelo destino: /home/kali/SyA_Final2026/files/.00_canary_file.txt_renombrado
+Marca temporal (formato log): 2026-12-16 19:27:36
+Marca temporal precisa: 2026-12-16 19:27:36.473

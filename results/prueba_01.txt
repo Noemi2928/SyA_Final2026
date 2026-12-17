@@ -1,0 +1,7 @@
+---------- PRUEBA 01 ----------
+Acción: Cambio de nombre de un archivo común con configuración predeterminada (5 archivos / 10s)
+Carpeta vigilada: /home/kali/SyA_Final2026/files
+Archivo origen: /home/kali/SyA_Final2026/files/claves_acceso.txt
+Archivo destino: /home/kali/SyA_Final2026/files/claves_acceso_renombrado.txt
+Marca temporal (formato log): 2026-12-16 19:04:25
+Marca temporal precisa: 2026-12-16 19:04:25.473

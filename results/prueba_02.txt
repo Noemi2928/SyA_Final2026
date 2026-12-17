@@ -1,0 +1,8 @@
+---------- PRUEBA 02 ----------
+Acción: 5 modificaciones sobre el mismo archivo en menos de 10s (umbral 5 / 10s)
+Archivo objetivo: /home/kali/SyA_Final2026/files/notas_reunion02.txt
+Iteración 1: 2026-12-16 19:08:34.465
+Iteración 2: 2026-12-16 19:08:34.765
+Iteración 3: 2026-12-16 19:08:35.066
+Iteración 4: 2026-12-16 19:08:35.366
+Iteración 5: 2026-12-16 19:08:35.667

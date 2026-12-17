@@ -1,0 +1,9 @@
+---------- PRUEBA 03 ----------
+Acción: Cambio de extensión (.locked) en 5 archivos distintos en menos de 10s (umbral 5 / 10s)
+Carpeta vigilada: /home/kali/SyA_Final2026/files
+Archivo 1: notas_reunion01.txt -> notas_reunion01.txt.locked | 2026-12-16 19:10:03.240
+Archivo 2: notas_reunion02.txt -> notas_reunion02.txt.locked | 2026-12-16 19:10:03.642
+Archivo 3: notas_reunion03.txt -> notas_reunion03.txt.locked | 2026-12-16 19:10:04.042
+Archivo 4: notas_reunion04.txt -> notas_reunion04.txt.locked | 2026-12-16 19:10:04.443
+Archivo 5: notas_reunion05.txt -> notas_reunion05.txt.locked | 2026-12-16 19:10:04.844
+Marca temporal evento disparador (5.º archivo): 2026-12-16 19:10:04.844

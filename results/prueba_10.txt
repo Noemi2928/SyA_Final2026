@@ -1,0 +1,6 @@
+---------- PRUEBA 10 ----------
+Acción: Eliminar el archivo señuelo (canary file)
+Carpeta vigilada: /home/kali/SyA_Final2026/files
+Archivo señuelo eliminado: /home/kali/SyA_Final2026/files/.00_canary_file.txt
+Marca temporal (formato log): 2026-12-16 19:29:28
+Marca temporal precisa: 2026-12-16 19:29:28.012

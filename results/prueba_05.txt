@@ -1,0 +1,7 @@
+---------- PRUEBA 05 ----------
+Acción: Mover un archivo común a una subcarpeta con umbral configurado en 1 archivo
+Carpeta vigilada: /home/kali/SyA_Final2026/files
+Archivo origen: /home/kali/SyA_Final2026/files/notas_reunion01.txt
+Archivo destino: /home/kali/SyA_Final2026/files/subcarpeta_prueba05/notas_reunion01.txt
+Marca temporal (formato log): 2026-12-16 19:20:44
+Marca temporal precisa: 2026-12-16 19:20:44.471

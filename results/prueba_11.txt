@@ -1,0 +1,9 @@
+---------- PRUEBA 11 ----------
+Acción: Modificación legítima de 5 archivos comunes en menos de 10s (falso positivo)
+Carpeta vigilada: /home/kali/SyA_Final2026/files
+[1/5] notas_reunion01.txt | 2026-12-16 19:30:08.979
+[2/5] notas_reunion02.txt | 2026-12-16 19:30:09.380
+[3/5] notas_reunion03.txt | 2026-12-16 19:30:09.780
+[4/5] notas_reunion04.txt | 2026-12-16 19:30:10.181
+[5/5] notas_reunion05.txt | 2026-12-16 19:30:10.581
+Marca temporal evento disparador (5.º archivo): 2026-12-16 19:30:10.581

@@ -1,0 +1,25 @@
+----- PRUEBA 04 -----
+Acción: Renombrar 5 archivos distintos con pausas > 10s entre cada uno (umbral 5 / 10s)
+Carpeta vigilada: /home/kali/SyA_Final2026/files
+Intervalo configurado entre acciones: 10.50s
+--- Secuencia de eventos ---
+[1/5] notas_reunion01.txt -> 01_notas_reunion01.txt
+          Marca temporal: 2026-12-16 19:12:55
+          Marca temporal precisa: 2026-12-16 19:12:55.907
+          Tiempo desde el anterior: inicio
+[2/5] notas_reunion02.txt -> 02_notas_reunion02.txt
+          Marca temporal: 2026-12-16 19:13:06
+          Marca temporal precisa: 2026-12-16 19:13:06.407
+          Tiempo desde el anterior: 10.500s
+[3/5] notas_reunion03.txt -> 03_notas_reunion03.txt
+          Marca temporal: 2026-12-16 19:13:16
+          Marca temporal precisa: 2026-12-16 19:13:16.908
+          Tiempo desde el anterior: 10.501s
+[4/5] notas_reunion04.txt -> 04_notas_reunion04.txt
+          Marca temporal: 2026-12-16 19:13:27
+          Marca temporal precisa: 2026-12-16 19:13:27.409
+          Tiempo desde el anterior: 10.501s
+[5/5] notas_reunion05.txt -> 05_notas_reunion05.txt
+          Marca temporal: 2026-12-16 19:13:37
+          Marca temporal precisa: 2026-12-16 19:13:37.910
+          Tiempo desde el anterior: 10.501s
